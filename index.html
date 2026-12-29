@@ -18,6 +18,7 @@ h1 { font: 700 clamp(30px, 4.5vw, 52px)/1.1 Lora, serif; color: var(--maroon); l
 button, .file { font: 600 15px/1 Inter, sans-serif; padding: 14px 20px; border-radius: 8px; border: 1px solid var(--maroon); background: transparent; color: var(--maroon); cursor: pointer; }
 .primary { background: var(--maroon); color: #fff; }
 .file input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+button:disabled { opacity: .45; cursor: default; }
 :focus-visible, .file:focus-within { outline: 3px solid var(--orange); outline-offset: 3px; }
 #status { padding: 0 clamp(16px, 4vw, 56px); font-weight: 500; }
 #status.error { color: #b00020; }
@@ -45,11 +46,10 @@ dialog nav span { margin-right: auto; }
 <header>
   <img src="logo.png" alt="Okie Dokie Campus Automation">
   <div><h1>Digital Appreciation Wall</h1><p>A little appreciation goes a long way. 💙</p></div>
-  <button id="connect">Connect Google Sheet</button>
   <label class="file">Load responses (CSV)<input type="file" id="file" accept=".csv,text/csv"></label>
-  <button class="primary" id="start">Start guessing</button>
+  <button class="primary" id="start" disabled>Start guessing</button>
 </header>
-<p id="status" role="status">Showing sample messages. Connect the Google Sheet to see the real ones.</p>
+<p id="status" role="status">Loading messages…</p>
 <main id="wall"></main>
 
 <dialog id="viewer" aria-labelledby="viewer-to">
@@ -65,14 +65,7 @@ dialog nav span { margin-right: auto; }
 <script>
 const $ = (id) => document.getElementById(id);
 let current = 0;
-let notes = [
-  { to: 'Sample Colleague 1', reason: 'Always helpful and supportive', message: 'Thank you for staying back to help me finish the client report. I learnt a lot from you that day.' },
-  { to: 'Sample Colleague 2', reason: 'Shares knowledge and guidance', message: 'You explained the whole process twice and never made me feel slow. It made my first month so much easier.' },
-  { to: 'Sample Colleague 3', reason: 'Great teamwork', message: 'You took half my tickets when I was unwell.' },
-  { to: 'Sample Colleague 4', reason: 'Helps solve problems', message: 'Whenever something breaks, you stay calm and find the cause. The whole team works better because of it.' },
-  { to: 'Sample Colleague 5', reason: 'Positive attitude', message: 'Your good mornings really do make the morning good.' },
-  { to: 'Sample Colleague 6', reason: 'Goes the extra mile', message: 'You called the client back on your day off so that I would not have to face it alone. Thank you.' },
-];
+let notes = [];
 
 function render() {
   $('wall').replaceChildren(...notes.map((note, i) => {
@@ -109,6 +102,7 @@ function update(read) {
   try {
     notes = read();
     render();
+    $('start').disabled = false;
     $('status').className = '';
     $('status').textContent = `${notes.length} appreciation ${notes.length === 1 ? 'message' : 'messages'}`;
   } catch (error) {
@@ -117,12 +111,12 @@ function update(read) {
   }
 }
 
-// The sheet link stays in this browser: this repo is public and the link must not be in it.
+const SHEET_ID = '13vzHgM1SWQFbagi9LyAYZ937jiErNXx65VscpIFBmWU';
+// Recipient, reason and message only: column C is the sender's name and must not reach the page.
+const QUERY = encodeURIComponent('select D, E, F');
 // A script tag, not fetch: Google refuses fetch from a page opened as a local file.
 function loadSheet() {
-  const id = localStorage.sheetId;
-  if (!id) return;
-  const fail = () => update(() => { throw new Error('Couldn’t open the Google Sheet. Check the link, and that anyone with the link can view it.'); });
+  const fail = () => update(() => { throw new Error('Couldn’t open the Google Sheet. Check that anyone with the link can view it, then reload.'); });
   const script = document.createElement('script');
   let answered = false;
   window.onSheet = (response) => {
@@ -132,19 +126,9 @@ function loadSheet() {
   };
   script.onerror = fail;
   script.onload = () => { script.remove(); if (!answered) fail(); };
-  script.src = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?headers=1&tqx=responseHandler:onSheet`;
-  $('status').className = '';
-  $('status').textContent = 'Loading messages from the Google Sheet…';
+  script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?headers=1&tq=${QUERY}&tqx=responseHandler:onSheet`;
   document.head.append(script);
 }
-$('connect').onclick = () => {
-  const link = prompt('Paste the Google Sheet link');
-  if (link === null) return;
-  const id = link.match(/\/d\/([\w-]{20,})/)?.[1];
-  if (!id) return update(() => { throw new Error('That isn’t a Google Sheet link.'); });
-  localStorage.sheetId = id;
-  loadSheet();
-};
 $('start').onclick = () => show(0);
 $('next').onclick = () => show(current + 1);
 $('prev').onclick = () => show(current - 1);
@@ -153,7 +137,6 @@ $('viewer').onkeydown = ({ key }) => {
   if (key === 'ArrowRight') show(current + 1);
   if (key === 'ArrowLeft') show(current - 1);
 };
-render();
 loadSheet();
 </script>
 </body>
