@@ -1,0 +1,4 @@
+# Raw responses contain sender names: never commit them
+*.csv
+*.xlsx
+.DS_Store

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Digital Appreciation Wall – Okie Dokie TED</title>
+<link rel="icon" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+:root { --maroon: #7a1712; --orange: #f26a21; --ink: #33231f; }
+* { box-sizing: border-box; margin: 0; }
+body { font: 400 16px/1.55 Inter, sans-serif; color: var(--ink); background: #fdf3ea; min-height: 100vh; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; padding: 28px clamp(16px, 4vw, 56px); }
+header img { width: 92px; height: 92px; }
+header div { flex: 1 1 300px; }
+h1 { font: 700 clamp(30px, 4.5vw, 52px)/1.1 Lora, serif; color: var(--maroon); letter-spacing: -.01em; }
+button, .file { font: 600 15px/1 Inter, sans-serif; padding: 14px 20px; border-radius: 8px; border: 1px solid var(--maroon); background: transparent; color: var(--maroon); cursor: pointer; }
+.primary { background: var(--maroon); color: #fff; }
+.file input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+:focus-visible, .file:focus-within { outline: 3px solid var(--orange); outline-offset: 3px; }
+#status { padding: 0 clamp(16px, 4vw, 56px); font-weight: 500; }
+#status.error { color: #b00020; }
+main { columns: 300px; column-gap: 20px; padding: 20px clamp(16px, 4vw, 56px) 48px; }
+.note { display: block; width: 100%; margin-bottom: 20px; padding: 22px; text-align: left; font: inherit; color: inherit; background: #fff; border: 0; border-top: 5px solid var(--orange); border-radius: 4px 4px 10px 10px; box-shadow: 0 2px 10px #7a171218; break-inside: avoid; }
+.note:hover { box-shadow: 0 6px 20px #7a171230; }
+.note:nth-child(3n + 2) { background: var(--maroon); color: #fff; }
+.note:nth-child(3n + 2) :is(.to, .reason) { color: #ffd9a8; }
+.to { display: block; font: 700 23px/1.25 Lora, serif; color: var(--maroon); overflow-wrap: anywhere; }
+.reason { display: block; font-size: 14px; font-weight: 600; color: #b0440d; }
+.message { display: block; margin-top: 10px; white-space: pre-line; overflow-wrap: anywhere; }
+dialog { width: min(1000px, 94vw); max-height: 92vh; margin: auto; padding: clamp(24px, 5vw, 60px); border: 0; border-top: 10px solid var(--orange); border-radius: 6px 6px 16px 16px; color: var(--ink); }
+dialog::backdrop { background: #4a0c09e8; }
+dialog img { float: right; margin: 0 0 12px 20px; }
+dialog .to { font-size: clamp(32px, 5vw, 56px); }
+dialog .reason { font-size: 19px; margin-top: 6px; }
+dialog .message { font: italic 500 clamp(21px, 2.8vw, 32px)/1.45 Lora, serif; margin: 26px 0; }
+dialog .guess { font-size: 20px; font-weight: 600; color: var(--maroon); }
+dialog nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; }
+dialog nav span { margin-right: auto; }
+@media (max-width: 480px) { dialog nav span { flex-basis: 100%; } dialog nav button { padding: 14px; } }
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Okie Dokie Campus Automation">
+  <div><h1>Digital Appreciation Wall</h1><p>A little appreciation goes a long way. 💙</p></div>
+  <label class="file">Load responses (CSV)<input type="file" id="file" accept=".csv,text/csv"></label>
+  <button class="primary" id="start">Start guessing</button>
+</header>
+<p id="status" role="status">Showing sample messages. Load the responses CSV to see the real ones.</p>
+<main id="wall"></main>
+
+<dialog id="viewer" aria-labelledby="viewer-to">
+  <img src="logo.png" alt="Okie Dokie Campus Automation" width="110" height="110">
+  <span class="to" id="viewer-to"></span>
+  <span class="reason" id="viewer-reason"></span>
+  <p class="message" id="viewer-message"></p>
+  <p class="guess">Who do you think wrote this?</p>
+  <nav><span id="count"></span><button id="close">Close</button><button id="prev">Previous</button><button class="primary" id="next" autofocus>Next</button></nav>
+</dialog>
+
+<script src="notes.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let current = 0;
+let notes = [
+  { to: 'Sample Colleague 1', reason: 'Always helpful and supportive', message: 'Thank you for staying back to help me finish the client report. I learnt a lot from you that day.' },
+  { to: 'Sample Colleague 2', reason: 'Shares knowledge and guidance', message: 'You explained the whole process twice and never made me feel slow. It made my first month so much easier.' },
+  { to: 'Sample Colleague 3', reason: 'Great teamwork', message: 'You took half my tickets when I was unwell.' },
+  { to: 'Sample Colleague 4', reason: 'Helps solve problems', message: 'Whenever something breaks, you stay calm and find the cause. The whole team works better because of it.' },
+  { to: 'Sample Colleague 5', reason: 'Positive attitude', message: 'Your good mornings really do make the morning good.' },
+  { to: 'Sample Colleague 6', reason: 'Goes the extra mile', message: 'You called the client back on your day off so that I would not have to face it alone. Thank you.' },
+];
+
+function render() {
+  $('wall').replaceChildren(...notes.map((note, i) => {
+    const card = document.createElement('button');
+    card.className = 'note';
+    for (const key of ['to', 'reason', 'message']) {
+      const line = document.createElement('span');
+      line.className = key;
+      line.textContent = note[key];
+      card.append(line);
+    }
+    card.onclick = () => show(i);
+    return card;
+  }));
+}
+
+function show(i) {
+  current = (i + notes.length) % notes.length;
+  for (const key of ['to', 'reason', 'message']) $('viewer-' + key).textContent = notes[current][key];
+  $('count').textContent = `${current + 1} of ${notes.length}`;
+  if (!$('viewer').open) $('viewer').showModal();
+  $('viewer').scrollTop = 0;
+}
+
+$('file').onchange = async ({ target }) => {
+  const file = target.files[0];
+  if (!file) return;
+  try {
+    notes = notesFromCsv(await file.text());
+    render();
+    $('status').className = '';
+    $('status').textContent = `${notes.length} appreciation ${notes.length === 1 ? 'message' : 'messages'}`;
+  } catch (error) {
+    $('status').className = 'error';
+    $('status').textContent = error.message;
+  }
+  target.value = '';
+};
+$('start').onclick = () => show(0);
+$('next').onclick = () => show(current + 1);
+$('prev').onclick = () => show(current - 1);
+$('close').onclick = () => $('viewer').close();
+$('viewer').onkeydown = ({ key }) => {
+  if (key === 'ArrowRight') show(current + 1);
+  if (key === 'ArrowLeft') show(current - 1);
+};
+render();
+</script>
+</body>
+</html>
