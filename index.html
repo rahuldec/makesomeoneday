@@ -45,10 +45,11 @@ dialog nav span { margin-right: auto; }
 <header>
   <img src="logo.png" alt="Okie Dokie Campus Automation">
   <div><h1>Digital Appreciation Wall</h1><p>A little appreciation goes a long way. 💙</p></div>
+  <button id="connect">Connect Google Sheet</button>
   <label class="file">Load responses (CSV)<input type="file" id="file" accept=".csv,text/csv"></label>
   <button class="primary" id="start">Start guessing</button>
 </header>
-<p id="status" role="status">Showing sample messages. Load the responses CSV to see the real ones.</p>
+<p id="status" role="status">Showing sample messages. Connect the Google Sheet to see the real ones.</p>
 <main id="wall"></main>
 
 <dialog id="viewer" aria-labelledby="viewer-to">
@@ -99,8 +100,14 @@ function show(i) {
 $('file').onchange = async ({ target }) => {
   const file = target.files[0];
   if (!file) return;
+  const text = await file.text();
+  update(() => notesFromCsv(text));
+  target.value = '';
+};
+
+function update(read) {
   try {
-    notes = notesFromCsv(await file.text());
+    notes = read();
     render();
     $('status').className = '';
     $('status').textContent = `${notes.length} appreciation ${notes.length === 1 ? 'message' : 'messages'}`;
@@ -108,7 +115,35 @@ $('file').onchange = async ({ target }) => {
     $('status').className = 'error';
     $('status').textContent = error.message;
   }
-  target.value = '';
+}
+
+// The sheet link stays in this browser: this repo is public and the link must not be in it.
+// A script tag, not fetch: Google refuses fetch from a page opened as a local file.
+function loadSheet() {
+  const id = localStorage.sheetId;
+  if (!id) return;
+  const fail = () => update(() => { throw new Error('Couldn’t open the Google Sheet. Check the link, and that anyone with the link can view it.'); });
+  const script = document.createElement('script');
+  let answered = false;
+  window.onSheet = (response) => {
+    answered = true;
+    if (response.status === 'error') fail();
+    else update(() => notesFromTable(response.table));
+  };
+  script.onerror = fail;
+  script.onload = () => { script.remove(); if (!answered) fail(); };
+  script.src = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?headers=1&tqx=responseHandler:onSheet`;
+  $('status').className = '';
+  $('status').textContent = 'Loading messages from the Google Sheet…';
+  document.head.append(script);
+}
+$('connect').onclick = () => {
+  const link = prompt('Paste the Google Sheet link');
+  if (link === null) return;
+  const id = link.match(/\/d\/([\w-]{20,})/)?.[1];
+  if (!id) return update(() => { throw new Error('That isn’t a Google Sheet link.'); });
+  localStorage.sheetId = id;
+  loadSheet();
 };
 $('start').onclick = () => show(0);
 $('next').onclick = () => show(current + 1);
@@ -119,6 +154,7 @@ $('viewer').onkeydown = ({ key }) => {
   if (key === 'ArrowLeft') show(current - 1);
 };
 render();
+loadSheet();
 </script>
 </body>
 </html>
