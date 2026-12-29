@@ -227,7 +227,9 @@ function update(read) {
 const SHEET_ID = '13vzHgM1SWQFbagi9LyAYZ937jiErNXx65VscpIFBmWU';
 // Opening the site with #host asks for the sender column (C) too. The address is cleaned so a shared screen doesn't show it.
 // shortcut: #host only hides names from casual visitors, move the sheet behind a server login if they must be secure.
-if (location.hash === '#host') {
+// Adding #host to a page that is already open doesn't reload it by itself.
+window.onhashchange = () => location.reload();
+if (location.hash.toLowerCase() === '#host') {
   sessionStorage.host = '1';
   history.replaceState(null, '', location.pathname);
 }
