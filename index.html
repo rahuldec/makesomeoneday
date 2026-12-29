@@ -12,16 +12,20 @@
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 body { font: 400 16px/1.55 Inter, sans-serif; color: var(--ink); background: var(--cream); min-height: 100vh; }
-header { background: var(--maroon); color: #fff; border-bottom: 8px solid var(--orange); }
-header > div { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 32px; max-width: 1320px; margin: auto; padding: 36px clamp(16px, 4vw, 48px); }
-header img { width: 132px; height: 132px; padding: 4px; border-radius: 50%; background: var(--cream); }
+header { position: relative; overflow: hidden; color: #fff; background: radial-gradient(ellipse 60% 90% at 50% 0, #b23a1e 0, transparent 100%), linear-gradient(#8a1c14, #5c0e0a); border-bottom: 7px solid var(--orange); border-radius: 0 0 50% 50% / 0 0 44px 44px; }
+.lights { position: absolute; inset: 0 0 auto; width: 100%; height: 56px; }
+header > div { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 20px 36px; max-width: 1320px; margin: auto; padding: 62px clamp(16px, 4vw, 48px) 46px; }
+header img { width: 148px; height: 148px; border-radius: 50%; background: var(--cream); box-shadow: 0 0 0 5px #ffd45e, 0 0 44px #ffb84d73; }
 header section { flex: 1 1 320px; }
 header p { font-size: 18px; color: #ffe3c4; }
-h1 { font: 700 clamp(32px, 4.6vw, 58px)/1.1 Lora, serif; letter-spacing: -.01em; margin: 2px 0 8px; }
+header .theme { font: italic 500 clamp(20px, 2.2vw, 27px)/1.3 Lora, serif; color: #ffd45e; }
+h1 { font: 700 clamp(34px, 5vw, 64px)/1.08 Lora, serif; letter-spacing: -.015em; margin: 4px 0 12px; text-wrap: balance; }
+.cta { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.letter { width: 138px; height: 104px; }
 button { font: 600 15px/1 Inter, sans-serif; padding: 14px 20px; border-radius: 8px; border: 1px solid var(--maroon); background: transparent; color: var(--maroon); cursor: pointer; }
 .primary { background: var(--maroon); color: #fff; }
-#start { font-size: 18px; padding: 18px 28px; background: var(--orange); border-color: var(--orange); color: #330805; }
-#start:hover { background: #ff8542; }
+#start { font-size: 18px; padding: 18px 30px; border-radius: 999px; background: #ffd45e; border-color: #ffd45e; color: #4a0c09; box-shadow: 0 6px 20px #0004; }
+#start:hover { background: #ffe08a; }
 button:disabled { opacity: .45; cursor: default; }
 :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
 #start:focus-visible { outline-color: #fff; }
@@ -58,16 +62,36 @@ dialog .guess { font-size: 20px; font-weight: 600; color: var(--maroon); }
 .confetti { position: fixed; width: 10px; height: 16px; border-radius: 2px; pointer-events: none; }
 dialog nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 22px; }
 dialog nav span { margin-right: auto; }
-@media (max-width: 560px) { dialog nav span { flex-basis: 100%; } dialog nav button { flex: 1 1 40%; } header img { width: 92px; height: 92px; } }
+@media (max-width: 560px) { dialog nav span { flex-basis: 100%; } dialog nav button { flex: 1 1 40%; } header img { width: 96px; height: 96px; } .letter { display: none; } }
 @media (prefers-reduced-motion: reduce) { .note { transition: none; } }
 </style>
 </head>
 <body>
-<header><div>
-  <img src="logo.png" alt="Okie Dokie Campus Automation">
-  <section><p>Make Someone’s Day 💌</p><h1>Digital Appreciation Wall</h1><p>A little appreciation goes a long way. 💙</p></section>
-  <button id="start" disabled>Start guessing</button>
-</div></header>
+<header>
+  <svg class="lights" aria-hidden="true">
+    <defs><pattern id="string" width="240" height="56" patternUnits="userSpaceOnUse">
+      <path d="M0 2Q120 42 240 2" fill="none" stroke="#3d0705" stroke-width="2"/>
+      <g opacity=".28"><circle cx="30" cy="18" r="13" fill="#ffd45e"/><circle cx="75" cy="26" r="13" fill="#ff9a5c"/><circle cx="120" cy="30" r="13" fill="#fff1d6"/><circle cx="165" cy="26" r="13" fill="#ffd45e"/><circle cx="210" cy="18" r="13" fill="#ff9a5c"/></g>
+      <circle cx="30" cy="18" r="6" fill="#ffd45e"/><circle cx="75" cy="26" r="6" fill="#ff9a5c"/><circle cx="120" cy="30" r="6" fill="#fff1d6"/><circle cx="165" cy="26" r="6" fill="#ffd45e"/><circle cx="210" cy="18" r="6" fill="#ff9a5c"/>
+    </pattern></defs>
+    <rect width="100%" height="56" fill="url(#string)"/>
+  </svg>
+  <div>
+    <img src="logo.png" alt="Okie Dokie Campus Automation">
+    <section><p class="theme">Make Someone’s Day</p><h1>Digital Appreciation Wall</h1><p>A little appreciation goes a long way. 💙</p></section>
+    <div class="cta">
+      <svg class="letter" viewBox="0 0 138 104" aria-hidden="true">
+        <path d="M19 50 69 12l50 38v50H19z" fill="#e0561a"/>
+        <rect x="31" y="16" width="76" height="66" rx="4" fill="#fdf3ea"/>
+        <path d="M69 48c-17-11-14-24-6-24 4 0 6 4 6 4s2-4 6-4c8 0 11 13-6 24z" fill="#c22a1c"/>
+        <path d="M19 50l50 32 50-32v46a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4z" fill="#f26a21"/>
+        <path d="M20 99l49-34 49 34" fill="none" stroke="#c94f12" stroke-width="2"/>
+        <path d="M12 34c-9-6-8-13-3-13 2 0 3 2 3 2s1-2 3-2c5 0 6 7-3 13zM126 24c-9-6-8-13-3-13 2 0 3 2 3 2s1-2 3-2c5 0 6 7-3 13z" fill="#ffd45e"/>
+      </svg>
+      <button id="start" disabled>Start guessing</button>
+    </div>
+  </div>
+</header>
 <p id="status" role="status">Loading messages…</p>
 <main id="wall"></main>
 
