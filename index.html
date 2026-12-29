@@ -36,6 +36,10 @@ dialog .to { font-size: clamp(32px, 5vw, 56px); }
 dialog .reason { font-size: 19px; margin-top: 6px; }
 dialog .message { font: italic 500 clamp(21px, 2.8vw, 32px)/1.45 Lora, serif; margin: 26px 0; }
 dialog .guess { font-size: 20px; font-weight: 600; color: var(--maroon); }
+[hidden] { display: none !important; }
+.scratch { position: relative; display: flex; align-items: center; justify-content: center; max-width: 560px; min-height: 120px; margin-top: 14px; padding: 12px 20px; border-radius: 12px; background: #fdf3ea; overflow: hidden; }
+.scratch b { font: 700 clamp(28px, 4vw, 42px)/1.2 Lora, serif; color: var(--maroon); text-align: center; overflow-wrap: anywhere; }
+.scratch canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
 dialog nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; }
 dialog nav span { margin-right: auto; }
 @media (max-width: 480px) { dialog nav span { flex-basis: 100%; } dialog nav button { padding: 14px; } }
@@ -56,7 +60,8 @@ dialog nav span { margin-right: auto; }
   <span class="reason" id="viewer-reason"></span>
   <p class="message" id="viewer-message"></p>
   <p class="guess">Who do you think wrote this?</p>
-  <nav><span id="count"></span><button id="close">Close</button><button id="prev">Previous</button><button class="primary" id="next" autofocus>Next</button></nav>
+  <div class="scratch" id="scratch" hidden><b id="sender" aria-live="polite"></b><canvas id="foil" aria-hidden="true"></canvas></div>
+  <nav><span id="count"></span><button id="close">Close</button><button id="reveal">Reveal name</button><button id="prev">Previous</button><button class="primary" id="next" autofocus>Next</button></nav>
 </dialog>
 
 <script src="notes.js"></script>
@@ -86,7 +91,64 @@ function show(i) {
   $('count').textContent = `${current + 1} of ${notes.length}`;
   if (!$('viewer').open) $('viewer').showModal();
   $('viewer').scrollTop = 0;
+  coverSender();
 }
+
+function coverSender() {
+  const { from } = notes[current];
+  $('scratch').hidden = $('reveal').hidden = !from;
+  if (!from) return;
+  const foil = $('foil');
+  $('sender').textContent = from;
+  $('sender').ariaHidden = 'true';
+  foil.hidden = false;
+  foil.width = foil.clientWidth;
+  foil.height = foil.clientHeight;
+  const paint = foil.getContext('2d', { willReadFrequently: true });
+  paint.fillStyle = '#f26a21';
+  paint.fillRect(0, 0, foil.width, foil.height);
+  paint.fillStyle = '#4a0c09';
+  paint.font = '600 20px Inter, sans-serif';
+  paint.textAlign = 'center';
+  paint.textBaseline = 'middle';
+  paint.fillText('Scratch to see who wrote it', foil.width / 2, foil.height / 2);
+  paint.globalCompositeOperation = 'destination-out';
+  paint.lineWidth = 44;
+  paint.lineCap = 'round';
+}
+
+function revealSender() {
+  $('foil').hidden = true;
+  $('reveal').hidden = true;
+  $('sender').ariaHidden = null;
+}
+
+let last = null;
+function scratch(event) {
+  if (!event.buttons) { last = null; return; }
+  const foil = $('foil');
+  const box = foil.getBoundingClientRect();
+  const point = [(event.clientX - box.left) * foil.width / box.width, (event.clientY - box.top) * foil.height / box.height];
+  const paint = foil.getContext('2d');
+  paint.beginPath();
+  paint.moveTo(...(last || point));
+  paint.lineTo(...point);
+  paint.stroke();
+  last = point;
+}
+
+// Half the foil gone is enough: clear the rest.
+function finishScratch() {
+  last = null;
+  const foil = $('foil');
+  const pixels = foil.getContext('2d').getImageData(0, 0, foil.width, foil.height).data;
+  let cleared = 0;
+  for (let i = 3; i < pixels.length; i += 4) if (pixels[i] < 128) cleared++;
+  if (cleared > pixels.length / 8) revealSender();
+}
+$('foil').onpointerdown = $('foil').onpointermove = scratch;
+$('foil').onpointerup = $('foil').onpointerleave = () => { if (!$('foil').hidden) finishScratch(); };
+$('reveal').onclick = () => { revealSender(); $('next').focus(); };
 
 function update(read) {
   try {
@@ -102,8 +164,13 @@ function update(read) {
 }
 
 const SHEET_ID = '13vzHgM1SWQFbagi9LyAYZ937jiErNXx65VscpIFBmWU';
-// Recipient, reason and message only: column C is the sender's name and must not reach the page.
-const QUERY = encodeURIComponent('select D, E, F');
+// Opening the site with #host asks for the sender column (C) too. The address is cleaned so a shared screen doesn't show it.
+// shortcut: #host only hides names from casual visitors, move the sheet behind a server login if they must be secure.
+if (location.hash === '#host') {
+  sessionStorage.host = '1';
+  history.replaceState(null, '', location.pathname);
+}
+const QUERY = encodeURIComponent(sessionStorage.host ? 'select C, D, E, F' : 'select D, E, F');
 // A script tag, not fetch: Google refuses fetch from a page opened as a local file.
 function loadSheet() {
   const fail = () => update(() => { throw new Error('Couldn’t open the Google Sheet. Check that anyone with the link can view it, then reload.'); });
