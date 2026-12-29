@@ -6,6 +6,4 @@ The wall loads its messages from the responses Google Sheet (`SHEET_ID` in `inde
 
 The sheet must be viewable by anyone with the link. The page requests only the recipient, reason and message columns (D, E, F), but anyone who opens the sheet itself can see the sender names.
 
-**Load responses (CSV)** is a backup. The file is read in the browser and is not uploaded.
-
 Test: `node notes.test.js`

@@ -15,11 +15,10 @@ header { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; pa
 header img { width: 92px; height: 92px; }
 header div { flex: 1 1 300px; }
 h1 { font: 700 clamp(30px, 4.5vw, 52px)/1.1 Lora, serif; color: var(--maroon); letter-spacing: -.01em; }
-button, .file { font: 600 15px/1 Inter, sans-serif; padding: 14px 20px; border-radius: 8px; border: 1px solid var(--maroon); background: transparent; color: var(--maroon); cursor: pointer; }
+button { font: 600 15px/1 Inter, sans-serif; padding: 14px 20px; border-radius: 8px; border: 1px solid var(--maroon); background: transparent; color: var(--maroon); cursor: pointer; }
 .primary { background: var(--maroon); color: #fff; }
-.file input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 button:disabled { opacity: .45; cursor: default; }
-:focus-visible, .file:focus-within { outline: 3px solid var(--orange); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
 #status { padding: 0 clamp(16px, 4vw, 56px); font-weight: 500; }
 #status.error { color: #b00020; }
 main { columns: 300px; column-gap: 20px; padding: 20px clamp(16px, 4vw, 56px) 48px; }
@@ -46,7 +45,6 @@ dialog nav span { margin-right: auto; }
 <header>
   <img src="logo.png" alt="Okie Dokie Campus Automation">
   <div><h1>Digital Appreciation Wall</h1><p>A little appreciation goes a long way. 💙</p></div>
-  <label class="file">Load responses (CSV)<input type="file" id="file" accept=".csv,text/csv"></label>
   <button class="primary" id="start" disabled>Start guessing</button>
 </header>
 <p id="status" role="status">Loading messages…</p>
@@ -89,14 +87,6 @@ function show(i) {
   if (!$('viewer').open) $('viewer').showModal();
   $('viewer').scrollTop = 0;
 }
-
-$('file').onchange = async ({ target }) => {
-  const file = target.files[0];
-  if (!file) return;
-  const text = await file.text();
-  update(() => notesFromCsv(text));
-  target.value = '';
-};
 
 function update(read) {
   try {
