@@ -7,7 +7,7 @@ const table = (labels, ...rows) => ({
 });
 const labels = ['Name', 'Whom would you like to appreciate?', 'What would you like to appreciate them for?', 'Write your appreciation message.'];
 
-const notes = notesFromTable(table(labels, ['SENDER', ' Asha ', null, 42], ['SENDER', null, 'Other', 'no recipient']));
+const notes = notesFromTable(table(labels, ['SENDER', ' Asha ', null, 42], ['SENDER', null, 'Other', 'no recipient'], ['SENDER', 'xyz', 'Other', '....']));
 assert.deepStrictEqual(notes, [{ to: 'Asha', reason: '', message: '42' }]);
 assert.throws(() => notesFromTable(table(['a', 'b'], [1, 2])), /columns/);
 assert.throws(() => notesFromTable(table(labels)), /no appreciation messages/);

@@ -9,7 +9,8 @@ function notesFromRows([header, ...rows]) {
   }
   const notes = rows
     .map((r) => ({ to: (r[to] || '').trim(), reason: (r[reason] || '').trim(), message: (r[message] || '').trim() }))
-    .filter((n) => n.to && n.message);
+    // "xyz" is TED's test entry in the responses sheet
+    .filter((n) => n.to && n.message && n.to.toLowerCase() !== 'xyz');
   if (!notes.length) throw new Error('There are no appreciation messages yet.');
   return notes;
 }
