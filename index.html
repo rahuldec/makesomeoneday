@@ -8,54 +8,71 @@
 <link rel="icon" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
 <style>
-:root { --maroon: #7a1712; --orange: #f26a21; --ink: #33231f; }
+:root { --maroon: #7a1712; --orange: #f26a21; --ink: #33231f; --cream: #fdf3ea; }
 * { box-sizing: border-box; margin: 0; }
-body { font: 400 16px/1.55 Inter, sans-serif; color: var(--ink); background: #fdf3ea; min-height: 100vh; }
-header { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; padding: 28px clamp(16px, 4vw, 56px); }
-header img { width: 92px; height: 92px; }
-header div { flex: 1 1 300px; }
-h1 { font: 700 clamp(30px, 4.5vw, 52px)/1.1 Lora, serif; color: var(--maroon); letter-spacing: -.01em; }
+[hidden] { display: none !important; }
+body { font: 400 16px/1.55 Inter, sans-serif; color: var(--ink); background: var(--cream); min-height: 100vh; }
+header { background: var(--maroon); color: #fff; border-bottom: 8px solid var(--orange); }
+header > div { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 32px; max-width: 1320px; margin: auto; padding: 36px clamp(16px, 4vw, 48px); }
+header img { width: 132px; height: 132px; padding: 4px; border-radius: 50%; background: var(--cream); }
+header section { flex: 1 1 320px; }
+header p { font-size: 18px; color: #ffe3c4; }
+h1 { font: 700 clamp(32px, 4.6vw, 58px)/1.1 Lora, serif; letter-spacing: -.01em; margin: 2px 0 8px; }
 button { font: 600 15px/1 Inter, sans-serif; padding: 14px 20px; border-radius: 8px; border: 1px solid var(--maroon); background: transparent; color: var(--maroon); cursor: pointer; }
 .primary { background: var(--maroon); color: #fff; }
+#start { font-size: 18px; padding: 18px 28px; background: var(--orange); border-color: var(--orange); color: #330805; }
+#start:hover { background: #ff8542; }
 button:disabled { opacity: .45; cursor: default; }
 :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
-#status { padding: 0 clamp(16px, 4vw, 56px); font-weight: 500; }
+#start:focus-visible { outline-color: #fff; }
+#status { max-width: 1320px; margin: auto; padding: 28px clamp(16px, 4vw, 48px) 0; font-weight: 600; }
 #status.error { color: #b00020; }
-main { columns: 300px; column-gap: 20px; padding: 20px clamp(16px, 4vw, 56px) 48px; }
-.note { display: block; width: 100%; margin-bottom: 20px; padding: 22px; text-align: left; font: inherit; color: inherit; background: #fff; border: 0; border-top: 5px solid var(--orange); border-radius: 4px 4px 10px 10px; box-shadow: 0 2px 10px #7a171218; break-inside: avoid; }
-.note:hover { box-shadow: 0 6px 20px #7a171230; }
+main { display: grid; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 22px; max-width: 1320px; margin: auto; padding: 18px clamp(16px, 4vw, 48px) 56px; }
+.note { padding: 28px; display: flex; flex-direction: column; text-align: left; font: inherit; color: inherit; background: #fff; border: 0; border-radius: 14px; box-shadow: 0 2px 10px #7a171218; transition: transform .15s, box-shadow .15s; }
+.note:hover { transform: translateY(-3px); box-shadow: 0 10px 26px #7a171230; }
 .note:nth-child(3n + 2) { background: var(--maroon); color: #fff; }
 .note:nth-child(3n + 2) :is(.to, .reason) { color: #ffd9a8; }
-.to { display: block; font: 700 23px/1.25 Lora, serif; color: var(--maroon); overflow-wrap: anywhere; }
-.reason { display: block; font-size: 14px; font-weight: 600; color: #b0440d; }
-.message { display: block; margin-top: 10px; white-space: pre-line; overflow-wrap: anywhere; }
-dialog { width: min(1000px, 94vw); max-height: 92vh; margin: auto; padding: clamp(24px, 5vw, 60px); border: 0; border-top: 10px solid var(--orange); border-radius: 6px 6px 16px 16px; color: var(--ink); }
-dialog::backdrop { background: #4a0c09e8; }
-dialog img { float: right; margin: 0 0 12px 20px; }
-dialog .to { font-size: clamp(32px, 5vw, 56px); }
-dialog .reason { font-size: 19px; margin-top: 6px; }
-dialog .message { font: italic 500 clamp(21px, 2.8vw, 32px)/1.45 Lora, serif; margin: 26px 0; }
+.note:nth-child(3n) { background: #ffd9b0; }
+.note:nth-child(3n) .reason { color: #8a2f06; }
+.to { font: 700 25px/1.25 Lora, serif; color: var(--maroon); overflow-wrap: anywhere; }
+.reason { font-size: 14px; font-weight: 600; color: #b0440d; margin-top: 4px; }
+.message { white-space: pre-line; overflow-wrap: anywhere; }
+.note .message { margin-top: 14px; font-size: 17px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 7; overflow: hidden; }
+dialog { width: min(1040px, 94vw); max-height: 94vh; margin: auto; padding: clamp(22px, 4vw, 48px); border: 0; border-top: 10px solid var(--orange); border-radius: 8px 8px 18px 18px; color: var(--ink); overflow: hidden auto; }
+dialog[open] { display: flex; flex-direction: column; }
+dialog > * { flex-shrink: 0; }
+dialog::backdrop { background: #4a0c09f2; }
+dialog img { position: absolute; top: clamp(16px, 3vw, 34px); right: clamp(16px, 3vw, 34px); width: clamp(64px, 9vw, 104px); height: auto; }
+dialog :is(.to, .reason) { padding-right: clamp(64px, 11vw, 120px); }
+dialog .to { font-size: clamp(26px, 4vw, 46px); }
+dialog .reason { font-size: 18px; }
+dialog .message { flex: 0 1 auto; min-height: 90px; overflow-y: auto; font: italic 500 clamp(20px, 2.6vw, 30px)/1.45 Lora, serif; margin: 20px 0; }
+dialog .message::-webkit-scrollbar { width: 10px; }
+dialog .message::-webkit-scrollbar-thumb { background: var(--orange); border-radius: 5px; }
+dialog .message::-webkit-scrollbar-track { background: var(--cream); border-radius: 5px; }
+dialog .message.long { font-size: clamp(17px, 1.7vw, 20px); line-height: 1.55; }
 dialog .guess { font-size: 20px; font-weight: 600; color: var(--maroon); }
-[hidden] { display: none !important; }
-.scratch { position: relative; display: flex; align-items: center; justify-content: center; max-width: 560px; min-height: 120px; margin-top: 14px; padding: 12px 20px; border-radius: 12px; background: #fdf3ea; overflow: hidden; }
+.scratch { position: relative; display: flex; align-items: center; justify-content: center; width: min(560px, 100%); min-height: 112px; margin-top: 12px; padding: 12px 20px; border-radius: 12px; background: var(--cream); overflow: hidden; }
 .scratch b { font: 700 clamp(28px, 4vw, 42px)/1.2 Lora, serif; color: var(--maroon); text-align: center; overflow-wrap: anywhere; }
 .scratch canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
-dialog nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; }
+.confetti { position: fixed; width: 10px; height: 16px; border-radius: 2px; pointer-events: none; }
+dialog nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 22px; }
 dialog nav span { margin-right: auto; }
-@media (max-width: 480px) { dialog nav span { flex-basis: 100%; } dialog nav button { padding: 14px; } }
+@media (max-width: 560px) { dialog nav span { flex-basis: 100%; } dialog nav button { flex: 1 1 40%; } header img { width: 92px; height: 92px; } }
+@media (prefers-reduced-motion: reduce) { .note { transition: none; } }
 </style>
 </head>
 <body>
-<header>
+<header><div>
   <img src="logo.png" alt="Okie Dokie Campus Automation">
-  <div><h1>Digital Appreciation Wall</h1><p>A little appreciation goes a long way. 💙</p></div>
-  <button class="primary" id="start" disabled>Start guessing</button>
-</header>
+  <section><p>Make Someone’s Day 💌</p><h1>Digital Appreciation Wall</h1><p>A little appreciation goes a long way. 💙</p></section>
+  <button id="start" disabled>Start guessing</button>
+</div></header>
 <p id="status" role="status">Loading messages…</p>
 <main id="wall"></main>
 
 <dialog id="viewer" aria-labelledby="viewer-to">
-  <img src="logo.png" alt="Okie Dokie Campus Automation" width="110" height="110">
+  <img src="logo.png" alt="Okie Dokie Campus Automation">
   <span class="to" id="viewer-to"></span>
   <span class="reason" id="viewer-reason"></span>
   <p class="message" id="viewer-message"></p>
@@ -90,7 +107,8 @@ function show(i) {
   for (const key of ['to', 'reason', 'message']) $('viewer-' + key).textContent = notes[current][key];
   $('count').textContent = `${current + 1} of ${notes.length}`;
   if (!$('viewer').open) $('viewer').showModal();
-  $('viewer').scrollTop = 0;
+  $('viewer-message').classList.toggle('long', notes[current].message.length > 260);
+  $('viewer').scrollTop = $('viewer-message').scrollTop = 0;
   coverSender();
 }
 
@@ -121,6 +139,25 @@ function revealSender() {
   $('foil').hidden = true;
   $('reveal').hidden = true;
   $('sender').ariaHidden = null;
+  celebrate();
+}
+
+function celebrate() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = $('scratch').getBoundingClientRect();
+  for (let i = 0; i < 60; i++) {
+    const bit = document.createElement('i');
+    bit.className = 'confetti';
+    bit.style.cssText = `left:${box.left + box.width / 2}px;top:${box.top + box.height / 2}px;background:${['#f26a21', '#7a1712', '#ffd45e', '#2f7de1'][i % 4]}`;
+    $('viewer').append(bit);
+    const x = (Math.random() - .5) * 800;
+    const up = -120 - Math.random() * 300;
+    bit.animate([
+      { transform: 'none', opacity: 1 },
+      { transform: `translate(${x * .7}px, ${up}px) rotate(${x}deg)`, opacity: 1, offset: .4 },
+      { transform: `translate(${x}px, ${up + 500}px) rotate(${x * 3}deg)`, opacity: 0 },
+    ], { duration: 1400 + Math.random() * 900, easing: 'ease-out' }).onfinish = () => bit.remove();
+  }
 }
 
 let last = null;
